@@ -156,7 +156,7 @@ export async function getDefaultBranch(): Promise<string> {
  * Fetches the given branch from `origin` (best effort).
  */
 export async function gitFetch(branch: string): Promise<void> {
-  await git(['fetch', 'origin', branch])
+  await git(['fetch', 'origin', `+refs/heads/${branch}:refs/remotes/origin/${branch}`])
 }
 
 /**

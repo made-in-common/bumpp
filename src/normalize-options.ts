@@ -54,6 +54,7 @@ export type Release = VersionRelease | PromptRelease | BumpRelease
  */
 export interface NormalizedPullRequestOptions {
   branch: string
+  source?: string
   base?: string
   title?: string
   body?: string | ((tokens: PullRequestBodyTokens) => string)
@@ -136,6 +137,7 @@ export async function normalizeOptions(raw: VersionBumpOptions): Promise<Normali
     const rawPr = typeof raw.pr === 'object' ? raw.pr : {}
     pr = {
       branch: rawPr.branch || DEFAULT_PR_BRANCH,
+      source: rawPr.source,
       base: rawPr.base,
       title: rawPr.title,
       body: rawPr.body,

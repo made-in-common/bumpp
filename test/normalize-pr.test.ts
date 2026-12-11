@@ -11,6 +11,7 @@ describe('normalizeOptions (pr)', () => {
     const options = await normalizeOptions({ release: '2.0.0', pr: true, push: true })
     expect(options.pr).toEqual({
       branch: DEFAULT_PR_BRANCH,
+      source: undefined,
       base: undefined,
       title: undefined,
       body: undefined,
@@ -23,11 +24,12 @@ describe('normalizeOptions (pr)', () => {
     const options = await normalizeOptions({
       release: '2.0.0',
       push: true,
-      pr: { branch: 'release/{version}', base: 'develop', title: 'Release {tag}', body, draft: true },
+      pr: { branch: 'release/{version}', source: 'develop', base: 'main', title: 'Release {tag}', body, draft: true },
     })
     expect(options.pr).toEqual({
       branch: 'release/{version}',
-      base: 'develop',
+      source: 'develop',
+      base: 'main',
       title: 'Release {tag}',
       body,
       draft: true,

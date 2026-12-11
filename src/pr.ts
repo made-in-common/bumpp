@@ -49,7 +49,7 @@ async function confirm(message: string, initial = true): Promise<boolean> {
 
 /**
  * Verifies the repository is in a good state to start a pull-request release:
- * clean working tree, on the base branch, and not behind the remote.
+ * clean working tree, on the source branch, and not behind the remote.
  *
  * When `interactive` is `true`, unmet non-fatal conditions prompt the user;
  * otherwise they throw.
@@ -62,21 +62,22 @@ export async function checkPrPreconditions(operation: Operation, interactive: bo
 
   const originalBranch = await getCurrentBranch()
   const baseBranch = pr.base || (await getDefaultBranch())
+  const sourceBranch = pr.source || baseBranch
 
-  if (originalBranch !== baseBranch) {
-    const message = `You are on branch "${originalBranch}", but the expected base branch is "${baseBranch}".`
+  if (originalBranch !== sourceBranch) {
+    const message = `You are on branch "${originalBranch}", but the expected source branch is "${sourceBranch}".`
     if (!interactive)
-      throw new Error(`${message} Switch to "${baseBranch}" or set \`pr.base\`.`)
+      throw new Error(`${message} Switch to "${sourceBranch}" or set \`pr.source\`.`)
     console.log(symbols.info, message)
     if (!(await confirm('Continue anyway?', false)))
       throw new Error('Aborted.')
   }
 
-  // Make sure the base branch isn't behind its remote, so the release isn't
-  // based on a stale base.
-  await gitFetch(baseBranch)
-  if (await isBehindRemote(baseBranch)) {
-    const message = `Local "${baseBranch}" is behind "origin/${baseBranch}".`
+  // Make sure the source branch isn't behind its remote, so the release isn't
+  // cut from a stale branch.
+  await gitFetch(sourceBranch)
+  if (await isBehindRemote(sourceBranch)) {
+    const message = `Local "${sourceBranch}" is behind "origin/${sourceBranch}".`
     if (!interactive)
       throw new Error(`${message} Pull the latest changes before releasing.`)
     console.log(symbols.info, message)

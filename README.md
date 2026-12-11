@@ -63,9 +63,9 @@ bumpp --pr
 
 With `--pr`, bumpp:
 
-1. Checks the working tree is clean, that you are on the base branch (the remote
-   default branch, detected via `origin/HEAD`), and that it is not behind its
-   remote.
+1. Checks the working tree is clean, that you are on the source branch (`pr.source`,
+   defaulting to the base branch — the remote default branch, detected via
+   `origin/HEAD`), and that it is not behind its remote.
 2. Creates a release branch (`release/v{version}` by default).
 3. Bumps the version in your files and runs the `execute` script, if any.
 4. Commits the bump — **no tag is created locally**; the tag is created by CI
@@ -96,6 +96,7 @@ import { defineConfig } from 'bumpp'
 export default defineConfig({
   pr: {
     branch: 'release/v{version}', // release branch name template
+    source: 'develop', // branch releases are cut from (defaults to `base`)
     base: 'main', // PR base branch (defaults to origin/HEAD)
     title: 'chore: release {tag}', // defaults to the release commit message
     body: '{oldVersion} → {version}', // template string, or a function receiving the tokens

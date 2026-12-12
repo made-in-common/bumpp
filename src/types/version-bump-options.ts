@@ -184,7 +184,7 @@ export interface VersionBumpOptions {
    * (see the "Releasing via a Pull Request" section of the docs).
    *
    * Can be set to `true` to use the defaults, or an object to customize the
-   * branch name, base branch, pull request title/body, and draft flag.
+   * branch name, source and base branches, pull request title/body, and draft flag.
    *
    * Requires `push` to be enabled. Implies that no tag is created locally.
    *
@@ -210,6 +210,14 @@ export interface PullRequestOptions {
    * @default "release/v{version}"
    */
   branch?: string
+
+  /**
+   * The branch releases are cut from. bumpp expects you to be on this branch
+   * when starting a release.
+   *
+   * Defaults to `base`.
+   */
+  source?: string
 
   /**
    * The base branch the pull request targets.

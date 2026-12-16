@@ -15,6 +15,25 @@ describe('getNewVersion', () => {
     expect(operation.results.newVersion).toBe('2.0.0')
   })
 
+  it('rejects non-string release options', async () => {
+    await expect(versionBumpInfo({
+      currentVersion: '1.0.0',
+      release: true as any,
+    })).rejects.toThrow('Invalid release option: expected a string, got boolean')
+
+    await expect(versionBumpInfo({
+      currentVersion: '1.0.0',
+      release: [true, 'minor'] as any,
+    })).rejects.toThrow('Invalid release option: expected a string, got array')
+  })
+
+  it('rejects invalid version strings', async () => {
+    await expect(versionBumpInfo({
+      currentVersion: '1.0.0',
+      release: 'not-a-version',
+    })).rejects.toThrow('Invalid release version: "not-a-version"')
+  })
+
   it('starts prerelease versions at one', async () => {
     const operation = await versionBumpInfo({
       currentVersion: '1.2.3',

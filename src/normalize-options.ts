@@ -104,14 +104,18 @@ export async function normalizeOptions(raw: VersionBumpOptions): Promise<Normali
   const recursive = Boolean(raw.recursive)
 
   let release: Release
-  if (!raw.release || raw.release === 'prompt')
+  if (raw.release === undefined || raw.release === '' || raw.release === 'prompt') {
     release = { type: 'prompt', preid }
-
-  else if (isReleaseType(raw.release))
+  }
+  else if (typeof raw.release !== 'string') {
+    throw new TypeError(`Invalid release option: expected a string, got ${Array.isArray(raw.release) ? 'array' : typeof raw.release}`)
+  }
+  else if (isReleaseType(raw.release)) {
     release = { type: raw.release, preid }
-
-  else
+  }
+  else {
     release = { type: 'version', version: raw.release }
+  }
 
   let tag
   if (typeof raw.tag === 'string')

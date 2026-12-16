@@ -21,10 +21,16 @@ export async function getNewVersion(operation: Operation, commits: GitCommit[]):
     case 'prompt':
       return promptForNewVersion(operation, commits)
 
-    case 'version':
+    case 'version': {
+      const parsed = parseVersion(release.version, { loose: true })
+      const normalized = parsed && typeof parsed.major === 'number' ? normalizeVersion(parsed) : undefined
+      if (!normalized || !isValidVersion(normalized)) {
+        throw new Error(`Invalid release version: "${release.version}"`)
+      }
       return operation.update({
-        newVersion: normalizeVersion(parseVersion(release.version, { loose: true }))!,
+        newVersion: normalized,
       })
+    }
 
     default:
       return operation.update({

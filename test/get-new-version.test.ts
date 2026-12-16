@@ -30,8 +30,8 @@ describe('getNewVersion', () => {
   it('rejects invalid version strings', async () => {
     await expect(versionBumpInfo({
       currentVersion: '1.0.0',
-      release: 'not-a-version',
-    })).rejects.toThrow('Invalid release version: "not-a-version"')
+      release: 'not-a-version' as any,
+    })).rejects.toThrow('Invalid version syntax: not-a-version')
   })
 
   it('starts prerelease versions at one', async () => {

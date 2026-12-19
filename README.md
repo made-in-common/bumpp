@@ -75,6 +75,11 @@ With `--pr`, bumpp:
    CLI (auto-created with `--yes`). If `gh` is unavailable, it prints a link to
    open the pull request manually.
 
+For GitHub releases the generated body links to the first added line in each
+file updated by bumpp, pinned to the release commit. Custom bodies are unchanged.
+Links are best effort and omitted for more than 20 files, diffs over 1 MiB,
+unavailable history or paths outside a simple Markdown-safe character set.
+
 If an open release pull request for the same version already exists on the same
 release branch and was opened by you, bumpp updates it instead of creating a
 duplicate — the branch is force-pushed and the pull request's title and body are

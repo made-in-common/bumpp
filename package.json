@@ -59,6 +59,7 @@
     "typecheck": "tsgo --noEmit"
   },
   "dependencies": {
+    "@mattbusel/throng-review": "git+https://github.com/Mattbusel/throng.git#fd6da3d9f99a845a6fd16a3b29255f2c13b6d314",
     "args-tokenizer": "^0.3.0",
     "cac": "^7.0.0",
     "jsonc-parser": "^3.3.1",

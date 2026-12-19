@@ -2,7 +2,9 @@ import type { GitCommit } from 'tiny-conventional-commits-parser'
 import type { NormalizedPullRequestOptions } from './normalize-options'
 import type { Operation } from './operation'
 import type { TemplateTokens } from './tokens'
-import { styleText } from 'node:util'
+import { execFile } from 'node:child_process'
+import { promisify, styleText } from 'node:util'
+import { patchCoordinates } from '@mattbusel/throng-review/coordinates'
 import prompts from 'prompts'
 import { x } from 'tinyexec'
 import { symbols } from './cli/symbols'
@@ -32,6 +34,8 @@ export interface PrContext {
   baseBranch: string
   /** The release branch that is created (resolved once the version is known). */
   branchName: string
+  /** Original branch tip before versioning and postversion hooks. */
+  startSha?: string
   /** Whether the release branch already existed and must be force-pushed. */
   forcePush: boolean
   /**
@@ -122,6 +126,9 @@ export async function startPrBranch(operation: Operation, ctx: PrContext, intera
   }
 
   await checkoutNewBranch(ctx.branchName, ctx.forcePush)
+  const start = await x('git', ['rev-parse', '--verify', 'HEAD'], { throwOnError: false })
+  if (start.exitCode === 0)
+    ctx.startSha = start.stdout.trim()
   console.log(symbols.success, `Created release branch ${styleText('bold', ctx.branchName)}`)
 }
 
@@ -146,9 +153,14 @@ export async function finishPrRelease(
   await checkoutBranch(ctx.originalBranch)
 
   const title = renderTemplate(pr.title ?? operation.options.commit!.message, tokens)
-  const body = resolveBody(pr, tokens, commits)
-
+  let body = resolveBody(pr, tokens, commits)
   const repo = await getGithubRepo()
+  if (repo && ctx.startSha && pr.body === undefined) {
+    const links = await releaseEditLinks(ctx.branchName, operation.state.updatedFiles, repo, ctx.startSha)
+    if (links.length)
+      body += `\n\n### Version edits\n\n${links.join('\n')}`
+  }
+
   const ghReady = await isGhAvailable()
 
   if (!ghReady || !repo) {
@@ -392,4 +404,59 @@ function printManualInstructions(
   console.log()
   console.log(styleText('gray', body.split('\n').map(l => `  ${l}`).join('\n')))
   console.log()
+}
+
+/** Link to the first added line in each file updated by bumpp, excluding unrelated --all changes. */
+export async function releaseEditLinks(branch: string, files: string[], repo: { owner: string, repo: string }, startSha: string): Promise<string[]> {
+  if (!files.length || files.length > 20)
+    return []
+
+  try {
+    const git = promisify(execFile)
+    const { stdout } = await git('git', ['rev-parse', '--verify', '--end-of-options', `refs/heads/${branch}`])
+    const sha = stdout.trim()
+    const { stdout: diff } = await git('git', [
+      '--literal-pathspecs',
+      'diff',
+      '--no-ext-diff',
+      '--no-textconv',
+      '--no-renames',
+      '--no-relative',
+      '--no-color',
+      '-U0',
+      '--numstat',
+      '-z',
+      startSha,
+      sha,
+      '--',
+      ...files,
+    ], { maxBuffer: 1024 * 1024, timeout: 5000 })
+    const [stats, patch] = diff.split('\0\0')
+    if (!patch)
+      return []
+    const paths = stats.split('\0')
+    const sections = patch.split(/^diff --git /m).slice(1)
+    if (paths.length !== sections.length)
+      return []
+
+    const links: string[] = []
+    for (const [i, section] of sections.entries()) {
+      const path = paths[i]!.replace(/^[^\t]+\t[^\t]+\t/, '')
+      // Keep arbitrary file names out of the generated Markdown.
+      if (!/^[\w./ -]+$/.test(path))
+        continue
+      for (const row of patchCoordinates(section)) {
+        if (row.type === 'added') {
+          const url = `https://github.com/${encodeURIComponent(repo.owner)}/${encodeURIComponent(repo.repo)}`
+          links.push(`- [${path}:${row.newLine}](${url}/blob/${sha}/${encodeURI(path)}#L${row.newLine})`)
+          break
+        }
+      }
+    }
+    return links
+  }
+  catch {
+    // This optional detail must never block creating the release PR.
+    return []
+  }
 }

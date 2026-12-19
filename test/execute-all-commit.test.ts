@@ -5,6 +5,7 @@ import process from 'node:process'
 import { x } from 'tinyexec'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { versionBump } from '../src'
+import { releaseEditLinks } from '../src/pr'
 
 // `gitCommit` shells out to `git` using the current process cwd (not
 // `operation.options.cwd`), so the test has to actually `chdir` into the
@@ -47,4 +48,19 @@ it('includes new files created by --execute in the release commit when `all` is 
 
   const status = await x('git', ['status', '--porcelain'])
   expect(status.stdout.trim()).toBe('')
+})
+
+it('links to the changed version on the release branch after checking out the base', async () => {
+  const { stdout: base } = await x('git', ['branch', '--show-current'])
+  await x('git', ['checkout', '-qb', 'release-test'])
+  await versionBump({ release: 'patch', confirm: false, push: false, commit: true })
+  const { stdout: sha } = await x('git', ['rev-parse', 'HEAD'])
+  await x('git', ['checkout', '-q', base.trim()])
+  const repo = { owner: 'example', repo: 'demo' }
+  const files = [join(dir, 'package.json')]
+  expect(await releaseEditLinks('release-test', files, repo)).toEqual([
+    `- [package.json:3](https://github.com/example/demo/blob/${sha.trim()}/package.json#L3)`,
+  ])
+  expect(await releaseEditLinks('missing', files, repo)).toEqual([])
+  expect(await releaseEditLinks('release-test', [], repo)).toEqual([])
 })

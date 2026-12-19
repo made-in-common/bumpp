@@ -34,6 +34,8 @@ export interface PrContext {
   baseBranch: string
   /** The release branch that is created (resolved once the version is known). */
   branchName: string
+  /** Original branch tip before versioning and postversion hooks. */
+  startSha?: string
   /** Whether the release branch already existed and must be force-pushed. */
   forcePush: boolean
   /**
@@ -124,6 +126,9 @@ export async function startPrBranch(operation: Operation, ctx: PrContext, intera
   }
 
   await checkoutNewBranch(ctx.branchName, ctx.forcePush)
+  const start = await x('git', ['rev-parse', '--verify', 'HEAD'], { throwOnError: false })
+  if (start.exitCode === 0)
+    ctx.startSha = start.stdout.trim()
   console.log(symbols.success, `Created release branch ${styleText('bold', ctx.branchName)}`)
 }
 
@@ -150,8 +155,8 @@ export async function finishPrRelease(
   const title = renderTemplate(pr.title ?? operation.options.commit!.message, tokens)
   let body = resolveBody(pr, tokens, commits)
   const repo = await getGithubRepo()
-  if (repo && pr.body === undefined) {
-    const links = await releaseEditLinks(ctx.branchName, operation.state.updatedFiles, repo)
+  if (repo && ctx.startSha && pr.body === undefined) {
+    const links = await releaseEditLinks(ctx.branchName, operation.state.updatedFiles, repo, ctx.startSha)
     if (links.length)
       body += `\n\n### Version edits\n\n${links.join('\n')}`
   }
@@ -402,7 +407,7 @@ function printManualInstructions(
 }
 
 /** Link to the first added line in each file updated by bumpp, excluding unrelated --all changes. */
-export async function releaseEditLinks(branch: string, files: string[], repo: { owner: string, repo: string }): Promise<string[]> {
+export async function releaseEditLinks(branch: string, files: string[], repo: { owner: string, repo: string }, startSha: string): Promise<string[]> {
   if (!files.length || files.length > 20)
     return []
 
@@ -416,11 +421,12 @@ export async function releaseEditLinks(branch: string, files: string[], repo: { 
       '--no-ext-diff',
       '--no-textconv',
       '--no-renames',
+      '--no-relative',
       '--no-color',
       '-U0',
       '--numstat',
       '-z',
-      `${sha}^`,
+      startSha,
       sha,
       '--',
       ...files,

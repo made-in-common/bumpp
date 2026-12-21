@@ -73,7 +73,7 @@
     "kleur": "3.0.3",
     "prompts": "2.4.2",
     "sisteransi": "1.0.5",
-    "tiny-conventional-commits-parser": "0.1.0"
+    "tiny-conventional-commits-parser": "0.1.1"
   },
   "devDependencies": {
     "@antfu/eslint-config": "^9.4.0",
@@ -84,7 +84,7 @@
     "eslint": "^10.9.1",
     "premove": "^4.0.0",
     "prompts": "^2.4.2",
-    "tiny-conventional-commits-parser": "^0.1.0",
+    "tiny-conventional-commits-parser": "^0.1.1",
     "tsdown": "^0.22.14",
     "tsx": "^4.23.13",
     "typescript": "^6.0.3",

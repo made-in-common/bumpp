@@ -61,8 +61,8 @@ importers:
         specifier: ^2.4.2
         version: 2.4.2
       tiny-conventional-commits-parser:
-        specifier: ^0.1.0
-        version: 0.1.0
+        specifier: ^0.1.1
+        version: 0.1.1
       tsdown:
         specifier: ^0.22.14
         version: 0.22.14(@typescript/native-preview@7.0.0-dev.20260707.2)(tsx@4.23.13)(typescript@6.0.3)
@@ -2140,8 +2140,8 @@ packages:
     resolution: {integrity: sha512-75voc/9G4rDIJleOo4jPvN4/YC4GRZrY8yy1uU4lwrB3XEQbWve8zXoO5No4eFrGcTAMYyoY67p8jRQdtA1HbA==}
     engines: {node: '>=12'}
 
-  tiny-conventional-commits-parser@0.1.0:
-    resolution: {integrity: sha512-pLbcSKDnlETspEOKJvVfr8Jymb3exA8UeeRkACn7axlfbqmBr6BT0T3jI7hwPr3gVbrOQQ7DjaPhN5A86+E6Nw==}
+  tiny-conventional-commits-parser@0.1.1:
+    resolution: {integrity: sha512-eSbCRZ4VMo27EcSLNCHxuPme+qQx+MumkB0Fc/U9P8LkTLnxX6FwAIvp1AA17GVU2mz43aaTLgFLF0TSTnggFQ==}
 
   tinybench@2.9.0:
     resolution: {integrity: sha512-0+DUvqWMValLmha6lr4kD8iAMK1HzV0/aKnCtWb9v9641TnP/MFb7Pc2bxoxQjTXAErryXVgUOfv2YqNllqGeg==}
@@ -4503,7 +4503,7 @@ snapshots:
     dependencies:
       convert-hrtime: 5.0.0
 
-  tiny-conventional-commits-parser@0.1.0: {}
+  tiny-conventional-commits-parser@0.1.1: {}
 
   tinybench@2.9.0: {}
 
